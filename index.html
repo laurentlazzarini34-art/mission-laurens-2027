@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mission Visitation Laurens 2027</title>
+    <title>Mission Visitation — Laurens 2027</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Polices Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -22,19 +22,14 @@
                     },
                     colors: {
                         navy: {
-                            50: '#f0f4f8',
-                            100: '#d9e2ec',
-                            800: '#1e293b',
-                            900: '#0f172a',
-                            950: '#080e1a',
+                            800: '#1e3a5f',
+                            900: '#0f2340',
+                            950: '#09162b',
                         },
                         amber: {
-                            50: '#fffbeb',
-                            100: '#fef3c7',
                             400: '#fbbf24',
                             500: '#f59e0b',
                             600: '#d97706',
-                            700: '#b45309',
                         }
                     }
                 }
@@ -42,1415 +37,1168 @@
         }
     </script>
     <style>
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        .fade-in { animation: fadeIn 0.25s ease-out; }
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .task-card { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
-        .task-card:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+        /* Infobulle du calendrier */
+        .cal-tooltip {
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.18s ease, transform 0.18s ease;
         }
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(1.2); }
+        .cal-item:hover .cal-tooltip,
+        .cal-item:focus-within .cal-tooltip {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
         }
-        .sync-pulse { animation: pulse-dot 2s infinite; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-navy-900">
+<body class="min-h-screen flex flex-col">
 
-    <!-- En-tête principal -->
-    <header class="bg-navy-900 text-white shadow-lg sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
-                <!-- Titre & Indicateur de synchro -->
-                <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-400 shrink-0">
-                            <i data-lucide="flame" class="w-6 h-6"></i>
+    <!-- EN-TÊTE -->
+    <header class="bg-navy-900 text-white shadow-lg sticky top-0 z-30 border-b border-navy-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Titre & Sous-titre -->
+                <div class="flex items-start gap-3">
+                    <div class="bg-amber-500/20 text-amber-400 p-2.5 rounded-xl border border-amber-400/30 shrink-0">
+                        <i data-lucide="calendar-heart" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight">Mission Visitation — Laurens 2027</h1>
+                            <span id="sync-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                Mode local
+                            </span>
                         </div>
-                        <div>
-                            <h1 class="font-serif text-lg sm:text-2xl font-bold tracking-tight text-white leading-tight">
-                                Mission Visitation <span class="text-amber-400">Laurens 2027</span>
-                            </h1>
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-300 mt-0.5">
-                                <span>19 fév. – 9 mars 2027</span>
-                                <span id="sync-status" class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-400 sync-pulse"></span>
-                                    <span id="sync-text">Connexion...</span>
-                                </span>
-                            </div>
-                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Du vendredi 19 février au mardi 9 mars 2027 • Paroisse de Laurens</p>
                     </div>
                 </div>
 
-                <!-- Contrôles : Profil "Je suis..." & Bouton Mode Admin -->
+                <!-- Sélecteur de profil & Actions -->
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="flex items-center gap-2 bg-navy-800/90 px-2.5 py-1.5 rounded-xl border border-slate-700/80 flex-1 sm:flex-initial">
-                        <label for="user-select" class="text-xs font-medium text-amber-300 flex items-center gap-1 shrink-0">
-                            <i data-lucide="user-circle" class="w-4 h-4"></i>
-                            <span>Je suis :</span>
-                        </label>
-                        <select id="user-select" class="bg-navy-900 text-white text-sm font-medium rounded-lg border border-slate-600 px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer w-full sm:w-auto max-w-[200px]">
+                    <div class="flex items-center gap-1.5 bg-navy-800/80 p-1.5 rounded-xl border border-slate-700/60">
+                        <span class="text-xs text-slate-300 pl-2 font-medium hidden sm:inline">Je suis :</span>
+                        <select id="current-user-select" class="bg-navy-950 text-white text-sm font-medium rounded-lg px-3 py-1.5 border border-slate-600/80 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer max-w-[200px]">
                             <!-- Généré dynamiquement -->
                         </select>
+                        <button id="open-self-register-btn" title="Je ne suis pas dans la liste : m'ajouter" class="bg-amber-500 hover:bg-amber-400 text-navy-950 p-1.5 rounded-lg transition-colors flex items-center justify-center shrink-0">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        </button>
                     </div>
 
-                    <button id="admin-toggle-btn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border border-slate-600 bg-navy-800 text-slate-200 hover:bg-slate-700 hover:text-white">
-                        <i data-lucide="shield" class="w-4 h-4"></i>
-                        <span id="admin-toggle-label">Mode Admin</span>
+                    <!-- Bouton Mode Admin (Visible UNIQUEMENT pour Laurent Lazzarini & Père René-Luc) -->
+                    <button id="admin-toggle-btn" class="hidden items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-navy-800 hover:bg-navy-700 text-slate-200 border-slate-600">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span>Mode Admin</span>
                     </button>
                 </div>
             </div>
-        </div>
-        <!-- Bandeau Admin actif -->
-        <div id="admin-banner" class="hidden bg-amber-500 text-navy-950 text-xs font-semibold py-1.5 px-4 text-center">
-            Mode Administration activé — Vous pouvez ajouter, modifier ou supprimer les modules et gérer la liste des participants.
+
+            <!-- BARRE DE NAVIGATION (Onglets) -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-navy-800/90">
+                <div class="flex items-center gap-1 bg-navy-950/60 p-1 rounded-xl border border-navy-800">
+                    <button id="tab-list-btn" class="tab-btn flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-500 text-navy-950 shadow-sm">
+                        <i data-lucide="list-checks" class="w-4 h-4"></i>
+                        <span>Liste des tâches</span>
+                    </button>
+                    <button id="tab-calendar-btn" class="tab-btn flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-navy-800">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                        <span>Calendrier de la semaine</span>
+                    </button>
+                </div>
+
+                <!-- Barre d'outils Admin (visible uniquement si Admin actif) -->
+                <div id="admin-toolbar" class="hidden flex-wrap items-center gap-2 fade-in">
+                    <button id="open-add-task-btn" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors shadow-sm">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Nouvelle tâche</span>
+                    </button>
+                    <button id="open-team-modal-btn" class="inline-flex items-center gap-1.5 bg-navy-800 hover:bg-navy-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-600 transition-colors">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Participants (<span id="header-member-count">0</span>)</span>
+                    </button>
+                    <button id="export-json-btn" title="Exporter une sauvegarde JSON" class="inline-flex items-center gap-1.5 bg-navy-800 hover:bg-navy-700 text-slate-200 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-600 transition-colors">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Exporter</span>
+                    </button>
+                    <label title="Importer une sauvegarde JSON" class="cursor-pointer inline-flex items-center gap-1.5 bg-navy-800 hover:bg-navy-700 text-slate-200 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-600 transition-colors">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Importer</span>
+                        <input type="file" id="import-json-input" accept=".json" class="hidden">
+                    </label>
+                </div>
+            </div>
         </div>
     </header>
 
-    <!-- Contenu principal -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-        <!-- Tableau de bord : Progression & Actions -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-            <!-- Carte de progression -->
-            <div class="lg:col-span-8 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
-                <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
-                    <div>
-                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Avancement de l'organisation</h2>
-                        <div class="flex items-baseline gap-2 mt-1">
-                            <span id="stat-covered" class="text-3xl font-bold text-navy-900">0</span>
-                            <span class="text-sm text-slate-500">/ <span id="stat-total">0</span> modules pourvus</span>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
-                            <span id="stat-open">0</span> à pourvoir
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                            <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
-                            <span id="stat-mine">0</span> mes tâches
-                        </span>
-                    </div>
-                </div>
-                <!-- Barre de progression -->
-                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
-                    <div id="progress-bar" class="bg-gradient-to-r from-amber-400 to-amber-600 h-3 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
-                </div>
-                <div class="flex flex-wrap justify-between gap-2 text-xs text-slate-500 mt-2">
-                    <span id="progress-percent" class="font-medium text-navy-900">0% couvert</span>
-                    <span>Cliquez sur « M'inscrire » sur n'importe quel module</span>
-                </div>
-            </div>
-
-            <!-- Carte d'actions rapides -->
-            <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-center gap-2.5">
-                <div class="admin-only hidden">
-                    <button id="btn-open-team" class="w-full inline-flex items-center justify-center gap-2 bg-navy-900 hover:bg-navy-800 text-white font-medium text-sm px-4 py-2.5 rounded-xl transition-colors shadow-sm">
-                        <i data-lucide="users" class="w-4 h-4 text-amber-400"></i>
-                        <span>Gérer les participants (<span id="stat-members">0</span>)</span>
-                    </button>
-                </div>
-                <div class="admin-only hidden">
-                    <button id="btn-add-task" class="w-full inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-navy-950 font-semibold text-sm px-4 py-2.5 rounded-xl transition-colors shadow-sm">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        Ajouter un module / tâche
-                    </button>
-                </div>
-                <div id="participant-info-box" class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 text-xs text-slate-600 flex items-start gap-2">
-                    <i data-lucide="info" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
-                    <span>En tant que participant, vous pouvez vous inscrire ou vous désinscrire librement sur chaque activité.</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button id="btn-export-json" class="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs px-3 py-2 rounded-xl transition-colors border border-slate-200">
-                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                        Exporter JSON
-                    </button>
-                    <button id="btn-print" class="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs px-3 py-2 rounded-xl transition-colors border border-slate-200">
-                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                        Imprimer
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Navigation par onglets : Liste vs Calendrier -->
-        <section class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
-            <button id="tab-list" data-tab="list" class="tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-navy-900 text-white shadow-sm">
-                <i data-lucide="list-checks" class="w-4 h-4 text-amber-400"></i>
-                Liste des tâches & Inscriptions
-            </button>
-            <button id="tab-calendar" data-tab="calendar" class="tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
-                <i data-lucide="calendar-days" class="w-4 h-4 text-amber-500"></i>
-                Calendrier de la semaine
-            </button>
-        </section>
-
-        <!-- Vue 1 : Liste des tâches & Filtres -->
-        <div id="view-list" class="space-y-6">
-        <!-- Barre de filtres -->
-        <section class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <!-- Filtres par statut -->
-            <div class="flex flex-wrap items-center gap-2">
-                <button data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors bg-navy-900 text-white">
-                    Toutes les tâches
-                </button>
-                <button data-filter="open" class="filter-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">
-                    À pourvoir uniquement
-                </button>
-                <button data-filter="mine" class="filter-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">
-                    Mes tâches
-                </button>
-            </div>
-
-            <!-- Recherche & Filtre par phase -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <select id="phase-filter" class="bg-slate-50 text-slate-700 text-sm rounded-lg border border-slate-200 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-400">
-                    <option value="all">Toutes les phases</option>
-                    <option value="Communication">Communication (dès 19 fév.)</option>
-                    <option value="Semaine de mission">Semaine de mission (27 fév.–7 mars)</option>
-                    <option value="Temps forts">Temps forts</option>
-                    <option value="Relecture">Relecture (9 mars)</option>
-                </select>
-                <div class="relative">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="search-input" placeholder="Rechercher..." class="w-full sm:w-52 bg-slate-50 text-sm rounded-lg border border-slate-200 pl-9 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-            </div>
-        </section>
-
-        <!-- Liste des modules/tâches regroupés par phase -->
-        <section id="tasks-container" class="space-y-8">
-            <div class="text-center py-12 text-slate-400 text-sm">
-                Chargement des modules en direct...
-            </div>
-        </section>
-
-        <!-- État vide -->
-        <div id="empty-state" class="hidden text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300">
-            <i data-lucide="calendar-x" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
-            <h3 class="text-base font-semibold text-slate-700">Aucun module trouvé</h3>
-            <p class="text-sm text-slate-500 mt-1">Essayez de modifier vos filtres ou ajoutez un module en Mode Admin.</p>
-        </div>
-        </div><!-- fin view-list -->
-
-        <!-- Vue 2 : Calendrier de la semaine -->
-        <section id="view-calendar" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- STATISTIQUES RAPIDES -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+                <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl"><i data-lucide="clipboard-list" class="w-5 h-5"></i></div>
                 <div>
-                    <h2 class="font-serif text-lg font-bold text-navy-900">Vue générale du planning</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Passez la souris (ou touchez sur mobile) sur une activité pour voir la liste des participants inscrits.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
-                    <span class="inline-flex items-center gap-1.5 text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
-                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> À pourvoir
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Pourvue
-                    </span>
+                    <p class="text-xs font-medium text-slate-500">Total des tâches</p>
+                    <p id="stat-total" class="text-xl font-bold text-navy-900">0</p>
                 </div>
             </div>
-            <div id="calendar-grid-container" class="space-y-6">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+                <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl"><i data-lucide="alert-circle" class="w-5 h-5"></i></div>
+                <div>
+                    <p class="text-xs font-medium text-slate-500">À pourvoir</p>
+                    <p id="stat-needed" class="text-xl font-bold text-amber-600">0</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+                <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl"><i data-lucide="check-circle-2" class="w-5 h-5"></i></div>
+                <div>
+                    <p class="text-xs font-medium text-slate-500">Complètes</p>
+                    <p id="stat-covered" class="text-xl font-bold text-emerald-600">0</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+                <div class="p-2.5 bg-purple-50 text-purple-600 rounded-xl"><i data-lucide="user-check" class="w-5 h-5"></i></div>
+                <div>
+                    <p class="text-xs font-medium text-slate-500">Mes engagements</p>
+                    <p id="stat-mine" class="text-xl font-bold text-purple-600">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VUE 1 : LISTE DES TÂCHES -->
+        <div id="view-list" class="space-y-6">
+            <!-- Filtres -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-navy-900 text-white transition-colors">Toutes</button>
+                    <button data-filter="needed" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Besoin de volontaires</button>
+                    <button data-filter="mine" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Mes tâches</button>
+                </div>
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" placeholder="Rechercher une tâche, un lieu..." class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 bg-slate-50 focus:bg-white">
+                </div>
+            </div>
+
+            <!-- Conteneur des tâches groupées par phase -->
+            <div id="tasks-container" class="space-y-8">
                 <!-- Généré dynamiquement -->
             </div>
-        </section>
+        </div>
 
+        <!-- VUE 2 : CALENDRIER DE LA SEMAINE -->
+        <div id="view-calendar" class="hidden space-y-6 fade-in">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-serif text-lg sm:text-xl font-bold text-navy-900">Vue chronologique de la mission</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Passez la souris (ou touchez sur mobile) sur une activité pour voir la liste des participants inscrits.</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Complet</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Volontaires recherchés</span>
+                </div>
+            </div>
+
+            <div id="calendar-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Généré dynamiquement -->
+            </div>
+        </div>
     </main>
 
-    <!-- Pied de page -->
-    <footer class="bg-white border-t border-slate-200 mt-12 py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <p>Mission Visitation Laurens 2027 • Organisation collaborative synchronisée en temps réel</p>
-            <div class="admin-only hidden flex items-center gap-4">
-                <button id="btn-reset-default" class="text-red-500 hover:text-red-700 transition-colors underline font-medium">
-                    Réinitialiser la base avec les données du PDF
-                </button>
-            </div>
+    <!-- PIED DE PAGE -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-5 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>Application collaborative — <strong>Mission Visitation Laurens 2027</strong> (27 février au 7 mars 2027)</p>
+            <p class="mt-1 text-slate-400">Les modifications effectuées ici sont sauvegardées dans votre navigateur. Pensez à exporter le JSON ou à connecter Firebase pour une synchronisation cloud en temps réel.</p>
         </div>
     </footer>
 
-    <!-- MODALE : Ajouter / Modifier un module -->
+    <!-- MODALE : Ajouter / Modifier une tâche (Admin) -->
     <div id="task-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden fade-in max-h-[90vh] flex flex-col">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
             <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between shrink-0">
-                <h3 id="modal-title" class="font-serif text-lg font-semibold">Nouveau module / tâche</h3>
+                <h3 id="task-modal-title" class="font-serif text-lg font-semibold">Nouvelle tâche</h3>
                 <button id="close-task-modal" class="text-slate-300 hover:text-white transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
             <form id="task-form" class="p-6 space-y-4 overflow-y-auto">
                 <input type="hidden" id="task-id">
-
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Titre du module *</label>
-                    <input type="text" id="task-title" required placeholder="Ex: Projection du film Sacré-Cœur" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Titre de la tâche *</label>
+                    <input type="text" id="task-title" required placeholder="Ex: Préparation des bougies" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Phase *</label>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Phase *</label>
                         <select id="task-phase" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-                            <option value="Communication">Communication</option>
-                            <option value="Semaine de mission">Semaine de mission</option>
-                            <option value="Temps forts">Temps forts</option>
-                            <option value="Relecture">Relecture</option>
+                            <option value="1. Campagne de communication">1. Campagne de communication</option>
+                            <option value="2. La Semaine au chœur du village">2. La Semaine au chœur du village</option>
+                            <option value="3. Relecture de la mission">3. Relecture de la mission</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Date / Horaire</label>
-                        <input type="text" id="task-date" placeholder="Ex: Jeu. 4 mars • 20h30" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Date / Journée *</label>
+                        <input type="text" id="task-date" required placeholder="Ex: Samedi 6 mars" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                     </div>
                 </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Lieu</label>
-                        <input type="text" id="task-location" placeholder="Ex: Église de Laurens" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Horaire</label>
+                        <input type="text" id="task-time" placeholder="Ex: 17 h 00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Nb de personnes souhaitées</label>
-                        <input type="number" id="task-needed" min="0" placeholder="Ex: 2 (0 = illimité)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Lieu</label>
+                        <input type="text" id="task-location" placeholder="Ex: Église de Laurens" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Pers. souhaitées</label>
+                        <input type="number" id="task-needed" min="1" max="50" value="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                     </div>
                 </div>
-
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Description</label>
-                    <textarea id="task-desc" rows="3" placeholder="Détails de l'organisation..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Description / Consignes</label>
+                    <textarea id="task-description" rows="3" placeholder="Détails pratiques..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
                 </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Notes internes / Logistique</label>
-                    <input type="text" id="task-notes" placeholder="Ex: Prévoir une rallonge, liste à demander en mairie..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-
-                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                     <button type="button" id="cancel-task-modal" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">Annuler</button>
-                    <button type="submit" class="px-5 py-2 text-sm font-semibold bg-navy-900 hover:bg-navy-800 text-white rounded-xl transition-colors shadow-sm">Enregistrer</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold bg-navy-900 hover:bg-navy-800 text-white rounded-xl transition-colors shadow-sm">Enregistrer la tâche</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODALE : Gestion des participants -->
+    <!-- MODALE : Gestion des participants (Admin) -->
     <div id="team-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden fade-in max-h-[90vh] flex flex-col">
             <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between shrink-0">
-                <h3 class="font-serif text-lg font-semibold">Participants & Groupes</h3>
+                <h3 class="font-serif text-lg font-semibold">Participants & Groupes (<span id="modal-member-count">0</span>)</h3>
                 <button id="close-team-modal" class="text-slate-300 hover:text-white transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-6 space-y-5 overflow-y-auto flex-1">
-                <!-- Formulaire d'ajout de participant -->
+            <div class="p-6 space-y-5 overflow-y-auto">
                 <form id="member-form" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <h4 id="member-form-title" class="text-xs font-bold uppercase tracking-wider text-navy-900">Ajouter un participant</h4>
                     <input type="hidden" id="member-id">
-                    <h4 id="member-form-title" class="text-xs font-semibold uppercase tracking-wider text-navy-900">Ajouter un participant</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input type="text" id="member-name" required placeholder="Nom complet ou groupe *" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-                        <input type="text" id="member-role" placeholder="Rôle / Groupe (optionnel)" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <div>
+                        <input type="text" id="member-name" required placeholder="Prénom et Nom *" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
                     </div>
                     <div class="flex items-center justify-end gap-2">
-                        <button type="button" id="cancel-member-edit" class="hidden px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg">Annuler</button>
-                        <button type="submit" class="px-4 py-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-navy-950 rounded-lg transition-colors">
-                            Enregistrer
-                        </button>
+                        <button type="button" id="cancel-member-edit" class="hidden px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition-colors">Annuler</button>
+                        <button type="submit" class="px-4 py-1.5 text-xs font-semibold bg-navy-900 hover:bg-navy-800 text-white rounded-lg transition-colors">Enregistrer</button>
                     </div>
                 </form>
-
-                <!-- Liste des participants -->
-                <div>
-                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5">Liste actuelle (<span id="modal-member-count">0</span>)</h4>
-                    <div id="team-list-display" class="space-y-2">
-                        <!-- Généré dynamiquement -->
-                    </div>
+                <div id="team-list-display" class="space-y-2">
+                    <!-- Généré dynamiquement -->
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Notification Toast -->
-    <div id="toast" class="fixed bottom-5 right-5 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm font-medium flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
-        <i data-lucide="check-circle" class="w-4 h-4 text-amber-400"></i>
-        <span id="toast-message">Action effectuée</span>
-    </div>
-
-    <!-- Modale de confirmation personnalisée (remplace confirm()) -->
-    <div id="confirm-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 p-6 fade-in">
-            <h3 class="font-serif text-lg font-bold text-navy-900 mb-2" id="confirm-title">Confirmation</h3>
-            <p class="text-sm text-slate-600 mb-5" id="confirm-text">Êtes-vous sûr de vouloir continuer ?</p>
-            <div class="flex items-center justify-end gap-2">
-                <button id="confirm-cancel" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Annuler</button>
-                <button id="confirm-ok" class="px-4 py-2 text-sm font-semibold bg-red-600 hover:bg-red-700 text-white rounded-xl">Confirmer</button>
+    <!-- MODALE : Auto-ajout d'un nouveau participant -->
+    <div id="self-register-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-serif text-lg font-semibold">Rejoindre l'équipe</h3>
+                <button id="close-self-register-modal" class="text-slate-300 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
             </div>
+            <form id="self-register-form" class="p-6 space-y-4">
+                <p class="text-xs sm:text-sm text-slate-600">Entrez votre prénom et votre nom pour apparaître dans la liste et vous inscrire aux tâches.</p>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Prénom et Nom *</label>
+                    <input type="text" id="self-register-name" required placeholder="Ex: Marie Dupont" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" id="cancel-self-register" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">Annuler</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-navy-950 rounded-xl transition-colors shadow-sm">M'ajouter</button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <!-- Logique Firebase & Application -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-navy-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-navy-700 flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span id="toast-message">Message</span>
+    </div>
 
-        // --- DONNÉES INITIALES (PDF) ---
+    <script>
+        // ============================================================
+        // DONNÉES INITIALES (Issues du PDF Mission Laurens 2027)
+        // ============================================================
+        const ADMIN_NAMES = ["Laurent Lazzarini", "Père René-Luc"];
+        const STORAGE_KEY = "mission_laurens_2027_v3";
+
         const DEFAULT_MEMBERS = [
-            { id: "m_rene", name: "Père René-Luc", role: "Prêtre missionnaire" },
-            { id: "m_nathalie", name: "Nathalie Simonot", role: "Équipe locale" },
-            { id: "m_thierry", name: "Thierry Verley", role: "Équipe locale" },
-            { id: "m_sara", name: "Sara Mas", role: "Équipe locale" },
-            { id: "m_annick", name: "Annick Grau", role: "Équipe locale" },
-            { id: "m_laurent", name: "Laurent Lazzarini", role: "Équipe locale • Chorale SMC" },
-            { id: "m_florian", name: "Florian Sabathier", role: "Équipe locale" },
-            { id: "m_celine", name: "Céline Guillot", role: "Équipe locale" },
-            { id: "m_sophie", name: "Sophie Cauvy", role: "Équipe locale" },
-            { id: "m_smc", name: "Chorale SMC", role: "Groupe musical" },
-            { id: "m_pottier", name: "François et Sonia Pottier", role: "Musiciens • Notre-Dame des Lumières" },
-            { id: "m_choeurs", name: "Les Chœurs Unis", role: "Étudiants de Montpellier" }
+            { id: "m1", name: "Père René-Luc" },
+            { id: "m2", name: "Laurent Lazzarini" },
+            { id: "m3", name: "Nathalie Simonot" },
+            { id: "m4", name: "Thierry Verley" },
+            { id: "m5", name: "Sara Mas" },
+            { id: "m6", name: "Annick Grau" },
+            { id: "m7", name: "Florian Sabathier" },
+            { id: "m8", name: "Céline Guillot" },
+            { id: "m9", name: "Sophie Cauvy" },
+            { id: "m10", name: "Chorale SMC" },
+            { id: "m11", name: "François et Sonia Pottier" },
+            { id: "m12", name: "Les Chœurs Unis" }
         ];
 
         const DEFAULT_TASKS = [
-            // Communication
+            // Phase 1
             {
                 id: "t1",
-                phase: "Communication",
-                date: "Vend. 19 fév. • 10h00",
-                title: "Opération facteur : Flyers & logistique",
-                location: "Sacristie & tout le village",
-                desc: "1 200 flyers apportés par le Père René-Luc à 10h. Distribution dans toutes les boîtes aux lettres du village (1 100 logements).",
-                notes: "Thierry Verley coordonne les volontaires. Porte-à-porte souhaité avec un petit mot.",
+                phase: "1. Campagne de communication",
+                date: "Vendredi 19 février",
+                time: "10 h 00",
+                title: "Réception et distribution des 1 200 flyers (Opération facteur)",
+                location: "Sacristie & Boîtes aux lettres du village",
+                description: "Le Père René-Luc apporte 1 200 flyers à 10 h. Thierry Verley coordonne la logistique. L'idéal est d'aller à la rencontre des habitants (porte-à-porte) ou de déposer dans les boîtes aux lettres.",
                 needed: 6,
-                assignees: ["Père René-Luc", "Thierry Verley"],
-                order: 1
+                assignees: ["m1", "m4"]
             },
             {
                 id: "t2",
-                phase: "Communication",
-                date: "Vend. 19 fév. • Journée",
-                title: "Opération affichage (A4, A3, chevalets A1)",
-                location: "Commerces, église & entrées du village",
-                desc: "Affiches A4 chez tous les commerçants. Le Père René-Luc pose les chevalets A1 et affiches A3 plastifiées.",
-                notes: "Voir avec M. le Maire pour panneaux lumineux et Facebook mairie.",
+                phase: "1. Campagne de communication",
+                date: "Vendredi 19 février",
+                time: "Journée",
+                title: "Opération affichage (commerçants A4)",
+                location: "Commerces de Laurens",
+                description: "Déposer les affiches A4 chez tous les commerçants du village.",
                 needed: 2,
-                assignees: ["Père René-Luc"],
-                order: 2
+                assignees: []
             },
             {
                 id: "t3",
-                phase: "Communication",
-                date: "Dernière semaine de fév.",
-                title: "Opération Midi Libre",
-                location: "Laurens",
-                desc: "Contacter le correspondant local de Midi Libre pour annoncer la semaine de mission avant son début.",
-                notes: "",
+                phase: "1. Campagne de communication",
+                date: "Vendredi 19 février",
+                time: "Journée",
+                title: "Chevalets A1, affiches A3 plastifiées & lien Mairie",
+                location: "Église & entrées du village",
+                description: "Installation des chevalets A1, affiches A3 plastifiées et demande à M. le Maire (panneaux lumineux, Facebook) pour le film et le concert.",
                 needed: 1,
-                assignees: [],
-                order: 3
+                assignees: ["m1"]
             },
             {
                 id: "t4",
-                phase: "Communication",
-                date: "À partir du 19 fév.",
-                title: "Réseaux sociaux",
-                location: "En ligne",
-                desc: "Diffuser largement les visuels de l'affiche et du flyer sur vos réseaux sociaux personnels et locaux.",
-                notes: "",
-                needed: 0,
-                assignees: ["Laurent Lazzarini"],
-                order: 4
+                phase: "1. Campagne de communication",
+                date: "Semaine du 22 février",
+                time: "Avant mission",
+                title: "Contacter le correspondant de Midi Libre",
+                location: "Téléphone / Email",
+                description: "Annoncer la semaine de mission dans le journal local avant le début de la visitation.",
+                needed: 1,
+                assignees: []
             },
-
-            // Semaine de mission
             {
                 id: "t5",
-                phase: "Semaine de mission",
-                date: "Sam. 27 fév. • 18h / 19h30",
-                title: "Démarrage : Arrivée & repas partagé",
-                location: "Presbytère de Laurens",
-                desc: "18h arrivée du Père René-Luc. 19h30 repas partagé avec l'équipe locale pour les derniers réglages.",
-                notes: "Qui s'occupe de l'organisation du repas ?",
-                needed: 4,
-                assignees: ["Père René-Luc"],
-                order: 5
+                phase: "1. Campagne de communication",
+                date: "À partir du 19 février",
+                time: "Continu",
+                title: "Communication sur les réseaux sociaux",
+                location: "Facebook / Groupes locaux",
+                description: "Diffuser largement les visuels de l'affiche et du flyer sur les réseaux sociaux.",
+                needed: 3,
+                assignees: []
             },
+            // Phase 2
             {
                 id: "t6",
-                phase: "Semaine de mission",
-                date: "Dim. 28 fév. • 11h00",
-                title: "Messe d'ouverture & apéritif paroissial",
-                location: "Église de Laurens & parvis",
-                desc: "Messe animée par Laurent et la Chorale SMC (prévoir feuille de chants). Suivie d'un apéritif offert par la paroisse.",
-                notes: "Qui s'occupe de l'apéritif à la sortie ?",
-                needed: 3,
-                assignees: ["Laurent Lazzarini", "Chorale SMC"],
-                order: 6
+                phase: "2. La Semaine au chœur du village",
+                date: "Samedi 27 février",
+                time: "18 h 00",
+                title: "Accueil du Père René-Luc",
+                location: "Presbytère de Laurens",
+                description: "Arrivée du Père René-Luc au presbytère et remise des clés / installation.",
+                needed: 1,
+                assignees: ["m1"]
             },
             {
                 id: "t7",
-                phase: "Semaine de mission",
-                date: "Lun. 1er au ven. 5 mars",
-                title: "Temps de prière quotidiens",
-                location: "Église de Laurens",
-                desc: "9h Laudes • 9h15 Adoration • 17h30 Confessions • 18h Chapelet • 18h30 Messe.",
-                notes: "Animés par le Père René-Luc.",
-                needed: 1,
-                assignees: ["Père René-Luc"],
-                order: 7
+                phase: "2. La Semaine au chœur du village",
+                date: "Samedi 27 février",
+                time: "19 h 30",
+                title: "Repas partagé de démarrage",
+                location: "Presbytère de Laurens",
+                description: "Temps de convivialité avec l'équipe locale et mise au point des derniers réglages pour la semaine.",
+                needed: 4,
+                assignees: []
             },
             {
                 id: "t8",
-                phase: "Semaine de mission",
-                date: "Lun. 1er au ven. 5 mars • 10h30–21h30",
-                title: "Visites dans le village",
-                location: "Chez les habitants",
-                desc: "Le Père René-Luc répond aux invitations (café, repas, bénédiction de maison). Remise d'une icône et d'un flyer.",
-                notes: "Convier aussi des personnes éloignées de l'Église.",
-                needed: 0,
-                assignees: [],
-                order: 8
+                phase: "2. La Semaine au chœur du village",
+                date: "Dimanche 28 février",
+                time: "11 h 00",
+                title: "Messe d'ouverture (animation & feuille de chants)",
+                location: "Église de Laurens",
+                description: "Messe animée par Laurent et la Chorale SMC. Prévoir une feuille de chants.",
+                needed: 2,
+                assignees: ["m2", "m10"]
             },
-
-            // Temps forts
             {
                 id: "t9",
-                phase: "Temps forts",
-                date: "Mer. 3 mars • 16h00",
-                title: "Projection Superbook (enfants)",
-                location: "Presbytère de Laurens",
-                desc: "Accueil des enfants et des familles pour la projection du film Superbook.",
-                notes: "",
-                needed: 2,
-                assignees: [],
-                order: 9
+                phase: "2. La Semaine au chœur du village",
+                date: "Dimanche 28 février",
+                time: "12 h 00",
+                title: "Apéritif offert par la paroisse (sortie de messe)",
+                location: "Parvis de l'église",
+                description: "Préparation, service et rangement de l'apéritif à l'issue de la messe d'ouverture.",
+                needed: 3,
+                assignees: []
             },
             {
                 id: "t10",
-                phase: "Temps forts",
-                date: "Jeu. 4 mars • 20h30",
-                title: "Projection du film Sacré-Cœur",
-                location: "Salle de la Maison du Peuple",
-                desc: "Installation de la salle, logistique technique et accueil du public.",
-                notes: "",
-                needed: 3,
-                assignees: [],
-                order: 10
+                phase: "2. La Semaine au chœur du village",
+                date: "Lundi 1er au vendredi 5 mars",
+                time: "9 h - 10 h / 17 h 30 - 19 h",
+                title: "Temps de prière quotidiens (laudes, adoration, chapelet, messe)",
+                location: "Église de Laurens",
+                description: "9h Laudes • 9h15-10h Adoration • 17h30 Confessions • 18h Chapelet • 18h30 Messe.",
+                needed: 2,
+                assignees: ["m1"]
             },
             {
                 id: "t11",
-                phase: "Temps forts",
-                date: "Ven. 5 mars • 15h00",
-                title: "Bénédiction du calvaire restauré",
-                location: "Croix de mission",
-                desc: "Bénédiction (en présence du maire si possible). Apposez une plaque en marbre « Mission Visitation - Mars 2027 ».",
-                notes: "Qui s'occupe de la restauration et de la plaque (financée par la paroisse) ?",
-                needed: 2,
-                assignees: [],
-                order: 11
+                phase: "2. La Semaine au chœur du village",
+                date: "Lundi 1er au vendredi 5 mars",
+                time: "10 h 30 - 21 h 30",
+                title: "Visites dans le village (inviter des voisins)",
+                location: "Domiciles à Laurens",
+                description: "Inviter le Père René-Luc autour d'un café ou d'un repas en conviant aussi des personnes éloignées de l'Église.",
+                needed: 5,
+                assignees: []
             },
             {
                 id: "t12",
-                phase: "Temps forts",
-                date: "Ven. 5 mars • 20h30",
-                title: "Veillée « Découvrez les saints de votre église »",
-                location: "Église de Laurens",
-                desc: "Arrivée des musiciens à 20h. Veillée animée par le Père René-Luc et François et Sonia Pottier.",
-                notes: "",
+                phase: "2. La Semaine au chœur du village",
+                date: "Mercredi 3 mars",
+                time: "16 h 00",
+                title: "Projection du film Superbook (enfants)",
+                location: "Presbytère de Laurens",
+                description: "Installation technique et accueil des enfants/familles pour la projection.",
                 needed: 2,
-                assignees: ["Père René-Luc", "François et Sonia Pottier"],
-                order: 12
+                assignees: []
             },
             {
                 id: "t13",
-                phase: "Temps forts",
-                date: "Sam. 6 mars • 11h00",
-                title: "Messe pour les défunts",
-                location: "Église de Laurens",
-                desc: "Feuille de chants déjà prête par le Père René-Luc. Fournir la liste des défunts des années 2026 et 2027.",
-                notes: "Qui fournit la liste des défunts ?",
-                needed: 1,
-                assignees: [],
-                order: 13
+                phase: "2. La Semaine au chœur du village",
+                date: "Jeudi 4 mars",
+                time: "20 h 30",
+                title: "Projection du film Sacré-Cœur",
+                location: "Salle de la Maison du Peuple",
+                description: "Mise en place de la salle, accueil du public et rangement.",
+                needed: 3,
+                assignees: []
             },
             {
                 id: "t14",
-                phase: "Temps forts",
-                date: "Sam. 6 mars • 17h–22h",
-                title: "Concert aux bougies (Candlelight)",
-                location: "Église & Presbytère",
-                desc: "17h mise en place des 240 bougies • 18h arrivée Les Chœurs Unis • 19h repas 10–15 étudiants • 20h30 concert + quête • rangement.",
-                notes: "Besoin de renforts pour bougies et repas étudiants.",
-                needed: 6,
-                assignees: ["Les Chœurs Unis"],
-                order: 14
+                phase: "2. La Semaine au chœur du village",
+                date: "Vendredi 5 mars",
+                time: "15 h 00",
+                title: "Bénédiction du calvaire restauré & plaque en marbre",
+                location: "Calvaire / Croix de mission",
+                description: "Coordination de la restauration et réalisation de la plaque « Mission Visitation - Mars 2027 » (financée par la paroisse).",
+                needed: 2,
+                assignees: ["m1"]
             },
             {
                 id: "t15",
-                phase: "Temps forts",
-                date: "Dim. 7 mars • 10h00 / 12h00",
-                title: "Messe de clôture & banquet final",
-                location: "Église & Presbytère",
-                desc: "10h messe présidée par le frère Jérémie (scrutins), animée par Laurent et Chorale SMC. 12h buffet froid, pizzas, boissons, couverts, dégustation vins.",
-                notes: "Toute l'équipe aide au rangement final.",
-                needed: 5,
-                assignees: ["Laurent Lazzarini", "Chorale SMC"],
-                order: 15
+                phase: "2. La Semaine au chœur du village",
+                date: "Vendredi 5 mars",
+                time: "20 h 00 - 22 h 00",
+                title: "Veillée « Découvrez les saints de votre église »",
+                location: "Église de Laurens",
+                description: "20h arrivée de François et Sonia Pottier. 20h30 veillée animée par le Père René-Luc et les musiciens.",
+                needed: 2,
+                assignees: ["m1", "m11"]
             },
-
-            // Relecture
             {
                 id: "t16",
-                phase: "Relecture",
-                date: "Mar. 9 mars • 18h00",
+                phase: "2. La Semaine au chœur du village",
+                date: "Samedi 6 mars",
+                time: "11 h 00",
+                title: "Messe pour les défunts (liste 2026-2027)",
+                location: "Église de Laurens",
+                description: "Feuille de chants fournie par le Père René-Luc. Il faut rassembler la liste de tous les défunts de 2026 et 2027.",
+                needed: 1,
+                assignees: []
+            },
+            {
+                id: "t17",
+                phase: "2. La Semaine au chœur du village",
+                date: "Samedi 6 mars",
+                time: "17 h 00",
+                title: "Mise en place des 240 bougies (Candlelight)",
+                location: "Église de Laurens",
+                description: "Installation dans l'église des 240 bougies fournies par le Père René-Luc.",
+                needed: 5,
+                assignees: []
+            },
+            {
+                id: "t18",
+                phase: "2. La Semaine au chœur du village",
+                date: "Samedi 6 mars",
+                time: "19 h 00",
+                title: "Repas pour le groupe « Les Chœurs Unis » (10-15 étudiants)",
+                location: "Presbytère de Laurens",
+                description: "Préparer et servir le repas pour la quinzaine de jeunes étudiants de Montpellier.",
+                needed: 3,
+                assignees: []
+            },
+            {
+                id: "t19",
+                phase: "2. La Semaine au chœur du village",
+                date: "Samedi 6 mars",
+                time: "20 h 30",
+                title: "Concert aux bougies, quête & rangement",
+                location: "Église de Laurens",
+                description: "Accueil du public, quête pour le défraiement des étudiants et rangement des 240 bougies à la fin.",
+                needed: 6,
+                assignees: ["m12"]
+            },
+            {
+                id: "t20",
+                phase: "2. La Semaine au chœur du village",
+                date: "Dimanche 7 mars",
+                time: "10 h 00",
+                title: "Messe de clôture (présidée par le frère Jérémie)",
+                location: "Église de Laurens",
+                description: "Messe animée par Laurent et la Chorale SMC avec célébration des scrutins. Prévoir feuille de chants.",
+                needed: 2,
+                assignees: ["m2", "m10"]
+            },
+            {
+                id: "t21",
+                phase: "2. La Semaine au chœur du village",
+                date: "Dimanche 7 mars",
+                time: "12 h 00",
+                title: "Banquet final (buffet froid, pizzas, boissons, couverts)",
+                location: "Presbytère de Laurens",
+                description: "Chacun apporte un plat. Acheter grandes plaques de pizza, boissons et couverts (note à la paroisse). Rangement final.",
+                needed: 4,
+                assignees: []
+            },
+            {
+                id: "t22",
+                phase: "2. La Semaine au chœur du village",
+                date: "Dimanche 7 mars",
+                time: "12 h 00",
+                title: "Solliciter les vignerons locaux (dégustation)",
+                location: "Village de Laurens",
+                description: "Demander aux vignerons locaux de proposer une dégustation de vins lors du banquet final.",
+                needed: 1,
+                assignees: []
+            },
+            // Phase 3
+            {
+                id: "t23",
+                phase: "3. Relecture de la mission",
+                date: "Mardi 9 mars",
+                time: "18 h 00",
                 title: "Réunion de relecture de la mission",
                 location: "Presbytère de Laurens",
-                desc: "Temps de bilan et d'action de grâce avec toute l'équipe locale.",
-                notes: "",
-                needed: 0,
-                assignees: ["Père René-Luc", "Laurent Lazzarini"],
-                order: 16
+                description: "Bilan et partage avec toute l'équipe locale.",
+                needed: 9,
+                assignees: []
             }
         ];
 
-        // --- ÉTAT ---
-        const ADMIN_NAMES = ["Laurent Lazzarini", "Père René-Luc"];
-        let db = null;
-        let auth = null;
-        let currentUserObj = null;
-        let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        // ============================================================
+        // ÉTAT DE L'APPLICATION
+        // ============================================================
+        let state = {
+            members: [],
+            tasks: [],
+            currentUserId: "m2", // Laurent Lazzarini par défaut
+            isAdminMode: false,
+            currentFilter: "all",
+            searchQuery: "",
+            activeTab: "list"
+        };
 
-        let tasks = [];
-        let members = [];
-        let activeProfile = "Laurent Lazzarini";
-        let currentFilter = "all";
-        let currentTab = "list";
-        let isAdminMode = false;
-        let useFirestore = false;
-        let confirmCallback = null;
+        // ============================================================
+        // INITIALISATION & SAUVEGARDE LOCALE
+        // ============================================================
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.members = Array.isArray(parsed.members) && parsed.members.length ? parsed.members : structuredClone(DEFAULT_MEMBERS);
+                    state.tasks = Array.isArray(parsed.tasks) && parsed.tasks.length ? parsed.tasks : structuredClone(DEFAULT_TASKS);
+                    if (parsed.currentUserId && state.members.some(m => m.id === parsed.currentUserId)) {
+                        state.currentUserId = parsed.currentUserId;
+                    } else {
+                        state.currentUserId = state.members[0]?.id || "";
+                    }
+                } else {
+                    state.members = structuredClone(DEFAULT_MEMBERS);
+                    state.tasks = structuredClone(DEFAULT_TASKS);
+                }
+            } catch (err) {
+                console.error("Erreur de chargement localStorage :", err);
+                state.members = structuredClone(DEFAULT_MEMBERS);
+                state.tasks = structuredClone(DEFAULT_TASKS);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    members: state.members,
+                    tasks: state.tasks,
+                    currentUserId: state.currentUserId
+                }));
+            } catch (err) {
+                console.error("Erreur de sauvegarde :", err);
+            }
+        }
 
         function isCurrentUserAdmin() {
-            return ADMIN_NAMES.includes(activeProfile);
+            const user = state.members.find(m => m.id === state.currentUserId);
+            return user ? ADMIN_NAMES.includes(user.name.trim()) : false;
         }
 
-        // --- INITIALISATION ---
-        async function initApp() {
-            setupEventListeners();
-
-            // Tentative de connexion Firebase si configuré dans l'environnement
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                try {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    auth = getAuth(app);
-                    db = getFirestore(app);
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-
-                    currentUserObj = auth.currentUser;
-                    if (currentUserObj) {
-                        useFirestore = true;
-                        setSyncStatus("Synchronisé en direct", "emerald");
-                        subscribeFirestore();
-                        return;
-                    }
-                } catch (err) {
-                    console.warn("Firestore indisponible, bascule en mode local:", err);
-                }
-            }
-
-            // Repli mode local (si pas de config cloud)
-            useFirestore = false;
-            setSyncStatus("Mode local (hors-ligne)", "amber");
-            loadFallbackLocal();
-            renderAll();
+        function getMemberName(id) {
+            const m = state.members.find(x => x.id === id);
+            return m ? m.name : "Inconnu";
         }
 
-        function setSyncStatus(text, color) {
-            const el = document.getElementById("sync-status");
-            const txt = document.getElementById("sync-text");
-            if (!el || !txt) return;
-            txt.textContent = text;
-            if (color === "emerald") {
-                el.className = "inline-flex items-center gap-1.5 text-emerald-400 font-medium";
-                el.querySelector("span").className = "w-2 h-2 rounded-full bg-emerald-400 sync-pulse";
-            } else if (color === "amber") {
-                el.className = "inline-flex items-center gap-1.5 text-amber-300 font-medium";
-                el.querySelector("span").className = "w-2 h-2 rounded-full bg-amber-300";
-            } else {
-                el.className = "inline-flex items-center gap-1.5 text-red-400 font-medium";
-                el.querySelector("span").className = "w-2 h-2 rounded-full bg-red-400";
-            }
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            const text = document.getElementById("toast-message");
+            text.textContent = msg;
+            toast.classList.remove("translate-y-20", "opacity-0");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 3000);
         }
 
-        // --- FIRESTORE REAL-TIME ---
-        function tasksCol() {
-            return collection(db, 'artifacts', appId, 'public', 'data', 'mission_tasks');
-        }
-        function membersCol() {
-            return collection(db, 'artifacts', appId, 'public', 'data', 'mission_members');
-        }
-
-        function subscribeFirestore() {
-            if (!currentUserObj) return;
-
-            let initialTasksChecked = false;
-            let initialMembersChecked = false;
-
-            onSnapshot(tasksCol(), (snap) => {
-                if (snap.empty && !initialTasksChecked) {
-                    initialTasksChecked = true;
-                    seedDefaultTasks();
-                    return;
-                }
-                initialTasksChecked = true;
-                tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                tasks.sort((a, b) => (a.order || 99) - (b.order || 99));
-                renderTasks();
-                updateStats();
-            }, (err) => {
-                console.error("Erreur Firestore tâches:", err);
-                setSyncStatus("Erreur synchro", "red");
-            });
-
-            onSnapshot(membersCol(), (snap) => {
-                if (snap.empty && !initialMembersChecked) {
-                    initialMembersChecked = true;
-                    seedDefaultMembers();
-                    return;
-                }
-                initialMembersChecked = true;
-                members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                members.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-                populateUserSelector();
-                renderTeamModal();
-                updateStats();
-            }, (err) => {
-                console.error("Erreur Firestore membres:", err);
-                setSyncStatus("Erreur synchro", "red");
-            });
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
         }
 
-        async function seedDefaultTasks() {
-            for (const t of DEFAULT_TASKS) {
-                const { id, ...data } = t;
-                await setDoc(doc(tasksCol(), id), data);
-            }
-        }
-
-        async function seedDefaultMembers() {
-            for (const m of DEFAULT_MEMBERS) {
-                const { id, ...data } = m;
-                await setDoc(doc(membersCol(), id), data);
-            }
-        }
-
-        function loadFallbackLocal() {
-            tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
-            members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
-        }
-
+        // ============================================================
+        // RENDU DE L'INTERFACE
+        // ============================================================
         function renderAll() {
-            populateUserSelector();
-            updateAdminUI();
-            renderTeamModal();
-            renderTasks();
-            renderCalendar();
-            updateStats();
-        }
-
-        function populateUserSelector() {
-            const select = document.getElementById("user-select");
-            if (!select) return;
-            const currentVal = activeProfile;
-            select.innerHTML = members.map(m =>
-                `<option value="${escapeHtml(m.name)}" ${m.name === currentVal ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
-            ).join("");
-            if (!members.some(m => m.name === activeProfile) && members.length > 0) {
-                activeProfile = members[0].name;
-                select.value = activeProfile;
+            renderHeaderControls();
+            renderStats();
+            if (state.activeTab === "list") {
+                renderTasks();
+            } else {
+                renderCalendar();
             }
-        }
-
-        function renderTeamModal() {
-            const list = document.getElementById("team-list-display");
-            const countEl = document.getElementById("modal-member-count");
-            if (!list) return;
-            if (countEl) countEl.textContent = members.length;
-
-            list.innerHTML = members.map(m => `
-                <div class="flex items-center justify-between gap-2 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
-                    <div class="min-w-0">
-                        <div class="text-sm font-semibold text-navy-900 truncate">${escapeHtml(m.name)}</div>
-                        ${m.role ? `<div class="text-xs text-slate-500 truncate">${escapeHtml(m.role)}</div>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button onclick="editMember('${escapeJs(m.id)}')" class="p-1.5 text-slate-500 hover:text-navy-900 hover:bg-slate-200 rounded-lg transition-colors" title="Modifier">
-                            <i data-lucide="pencil" class="w-4 h-4"></i>
-                        </button>
-                        <button onclick="deleteMember('${escapeJs(m.id)}', '${escapeJs(m.name)}')" class="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors" title="Supprimer">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join("");
+            renderTeamModalList();
             lucide.createIcons();
         }
 
-        // --- ÉCOUTEURS D'ÉVÉNEMENTS ---
-        function setupEventListeners() {
-            document.getElementById("user-select").addEventListener("change", (e) => {
-                activeProfile = e.target.value;
-                if (!isCurrentUserAdmin() && isAdminMode) {
-                    isAdminMode = false;
-                }
-                updateAdminUI();
-                renderTasks();
-                renderCalendar();
-                updateStats();
-                showToast(`Profil actif : ${activeProfile}`);
-            });
+        function renderHeaderControls() {
+            const select = document.getElementById("current-user-select");
+            select.innerHTML = state.members.map(m =>
+                `<option value="${escapeHtml(m.id)}" ${m.id === state.currentUserId ? "selected" : ""}>${escapeHtml(m.name)}</option>`
+            ).join("");
 
-            document.getElementById("admin-toggle-btn").addEventListener("click", toggleAdminMode);
-
-            document.querySelectorAll(".tab-btn").forEach(btn => {
-                btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-            });
-
-            document.querySelectorAll(".filter-btn").forEach(btn => {
-                btn.addEventListener("click", () => setFilter(btn.dataset.filter));
-            });
-
-            document.getElementById("phase-filter").addEventListener("change", renderTasks);
-            document.getElementById("search-input").addEventListener("input", renderTasks);
-
-            document.getElementById("btn-add-task").addEventListener("click", () => openTaskModal());
-            document.getElementById("close-task-modal").addEventListener("click", closeTaskModal);
-            document.getElementById("cancel-task-modal").addEventListener("click", closeTaskModal);
-            document.getElementById("task-form").addEventListener("submit", handleSaveTask);
-
-            document.getElementById("btn-open-team").addEventListener("click", openTeamModal);
-            document.getElementById("close-team-modal").addEventListener("click", closeTeamModal);
-            document.getElementById("member-form").addEventListener("submit", handleSaveMember);
-            document.getElementById("cancel-member-edit").addEventListener("click", resetMemberForm);
-
-            document.getElementById("btn-export-json").addEventListener("click", exportDataJSON);
-            document.getElementById("btn-print").addEventListener("click", () => window.print());
-            document.getElementById("btn-reset-default").addEventListener("click", () => {
-                openConfirm("Réinitialiser la base ?", "Toutes les données actuelles seront remplacées par le programme initial du PDF.", async () => {
-                    if (useFirestore) {
-                        for (const t of tasks) await deleteDoc(doc(tasksCol(), t.id));
-                        for (const m of members) await deleteDoc(doc(membersCol(), m.id));
-                        await seedDefaultTasks();
-                        await seedDefaultMembers();
-                    } else {
-                        loadFallbackLocal();
-                        renderAll();
-                    }
-                    showToast("Base réinitialisée avec le PDF");
-                });
-            });
-
-            document.getElementById("confirm-cancel").addEventListener("click", closeConfirm);
-            document.getElementById("confirm-ok").addEventListener("click", () => {
-                if (confirmCallback) confirmCallback();
-                closeConfirm();
-            });
-        }
-
-        // --- MODE ADMIN & DROITS ---
-        function updateAdminUI() {
             const canAdmin = isCurrentUserAdmin();
-            const toggleBtn = document.getElementById("admin-toggle-btn");
-            const label = document.getElementById("admin-toggle-label");
-            const banner = document.getElementById("admin-banner");
-            const infoBox = document.getElementById("participant-info-box");
+            if (!canAdmin) state.isAdminMode = false;
+
+            const adminBtn = document.getElementById("admin-toggle-btn");
+            const adminToolbar = document.getElementById("admin-toolbar");
 
             if (canAdmin) {
-                toggleBtn.classList.remove("hidden");
-                if (infoBox) infoBox.classList.add("hidden");
-            } else {
-                isAdminMode = false;
-                toggleBtn.classList.add("hidden");
-                if (infoBox) infoBox.classList.remove("hidden");
-            }
-
-            if (isAdminMode && canAdmin) {
-                toggleBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border border-amber-400 bg-amber-500 text-navy-950 shadow-sm";
-                label.textContent = "Admin actif";
-                banner.classList.remove("hidden");
-                document.querySelectorAll(".admin-only").forEach(el => el.classList.remove("hidden"));
-            } else {
-                toggleBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border border-slate-600 bg-navy-800 text-slate-200 hover:bg-slate-700 hover:text-white";
-                label.textContent = "Mode Admin";
-                banner.classList.add("hidden");
-                document.querySelectorAll(".admin-only").forEach(el => el.classList.add("hidden"));
-            }
-        }
-
-        function toggleAdminMode() {
-            if (!isCurrentUserAdmin()) {
-                showToast("Accès réservé à Laurent Lazzarini et au Père René-Luc");
-                return;
-            }
-            isAdminMode = !isAdminMode;
-            updateAdminUI();
-            showToast(isAdminMode ? "Mode Administration activé" : "Mode Administration désactivé");
-            renderTasks();
-            renderCalendar();
-            renderTeamModal();
-        }
-
-        // --- NAVIGATION ONGLETS ---
-        function switchTab(tab) {
-            currentTab = tab;
-            const listBtn = document.getElementById("tab-list");
-            const calBtn = document.getElementById("tab-calendar");
-            const viewList = document.getElementById("view-list");
-            const viewCal = document.getElementById("view-calendar");
-
-            if (tab === "list") {
-                listBtn.className = "tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-navy-900 text-white shadow-sm";
-                calBtn.className = "tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-slate-700 border border-slate-200 hover:bg-slate-50";
-                viewList.classList.remove("hidden");
-                viewCal.classList.add("hidden");
-            } else {
-                calBtn.className = "tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-navy-900 text-white shadow-sm";
-                listBtn.className = "tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-slate-700 border border-slate-200 hover:bg-slate-50";
-                viewList.classList.add("hidden");
-                viewCal.classList.remove("hidden");
-                renderCalendar();
-            }
-            lucide.createIcons();
-        }
-
-        function openTeamModal() {
-            const modal = document.getElementById("team-modal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-            resetMemberForm();
-            renderTeamModal();
-        }
-
-        function closeTeamModal() {
-            const modal = document.getElementById("team-modal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-        }
-
-        function resetMemberForm() {
-            document.getElementById("member-id").value = "";
-            document.getElementById("member-name").value = "";
-            document.getElementById("member-role").value = "";
-            document.getElementById("member-form-title").textContent = "Ajouter un participant";
-            document.getElementById("cancel-member-edit").classList.add("hidden");
-        }
-
-        window.editMember = function(id) {
-            const m = members.find(x => x.id === id);
-            if (!m) return;
-            document.getElementById("member-id").value = m.id;
-            document.getElementById("member-name").value = m.name;
-            document.getElementById("member-role").value = m.role || "";
-            document.getElementById("member-form-title").textContent = "Modifier le participant";
-            document.getElementById("cancel-member-edit").classList.remove("hidden");
-        };
-
-        window.deleteMember = function(id, name) {
-            openConfirm("Supprimer ce participant ?", `Voulez-vous retirer « ${name} » de la liste ?`, async () => {
-                if (useFirestore) {
-                    await deleteDoc(doc(membersCol(), id));
+                adminBtn.classList.remove("hidden");
+                adminBtn.classList.add("inline-flex");
+                if (state.isAdminMode) {
+                    adminBtn.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-amber-500 text-navy-950 border-amber-400 shadow-sm";
+                    adminToolbar.classList.remove("hidden");
+                    adminToolbar.classList.add("flex");
                 } else {
-                    members = members.filter(m => m.id !== id);
-                    renderAll();
-                }
-                showToast("Participant supprimé");
-            });
-        };
-
-        async function handleSaveMember(e) {
-            e.preventDefault();
-            const id = document.getElementById("member-id").value;
-            const name = document.getElementById("member-name").value.trim();
-            const role = document.getElementById("member-role").value.trim();
-            if (!name) return;
-
-            if (useFirestore) {
-                if (id) {
-                    await updateDoc(doc(membersCol(), id), { name, role });
-                    showToast("Participant mis à jour");
-                } else {
-                    await addDoc(membersCol(), { name, role });
-                    showToast("Participant ajouté");
+                    adminBtn.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-navy-800 hover:bg-navy-700 text-slate-200 border-slate-600";
+                    adminToolbar.classList.add("hidden");
+                    adminToolbar.classList.remove("flex");
                 }
             } else {
-                if (id) {
-                    const m = members.find(x => x.id === id);
-                    if (m) { m.name = name; m.role = role; }
-                } else {
-                    members.push({ id: "m_" + Date.now(), name, role });
-                }
-                renderAll();
-                showToast(id ? "Participant mis à jour" : "Participant ajouté");
+                adminBtn.classList.add("hidden");
+                adminBtn.classList.remove("inline-flex");
+                adminToolbar.classList.add("hidden");
+                adminToolbar.classList.remove("flex");
             }
-            resetMemberForm();
+
+            document.getElementById("header-member-count").textContent = state.members.length;
         }
 
-        // --- INSCRIPTION / DÉSINSCRIPTION ---
-        window.toggleSignup = async function(taskId) {
-            const task = tasks.find(t => t.id === taskId);
-            if (!task) return;
+        function renderStats() {
+            const total = state.tasks.length;
+            const covered = state.tasks.filter(t => t.assignees.length >= (t.needed || 1)).length;
+            const needed = total - covered;
+            const mine = state.tasks.filter(t => t.assignees.includes(state.currentUserId)).length;
 
-            const currentAssignees = Array.isArray(task.assignees) ? [...task.assignees] : [];
-            const idx = currentAssignees.indexOf(activeProfile);
-            let msg = "";
-
-            if (idx > -1) {
-                currentAssignees.splice(idx, 1);
-                msg = `Désinscrit de : ${task.title}`;
-            } else {
-                currentAssignees.push(activeProfile);
-                msg = `Inscrit à : ${task.title}`;
-            }
-
-            if (useFirestore) {
-                await updateDoc(doc(tasksCol(), taskId), { assignees: currentAssignees });
-            } else {
-                task.assignees = currentAssignees;
-                renderTasks();
-                updateStats();
-            }
-            showToast(msg);
-        };
-
-        // --- FILTRES & RENDU DES TÂCHES ---
-        function setFilter(filter) {
-            currentFilter = filter;
-            document.querySelectorAll(".filter-btn").forEach(btn => {
-                if (btn.dataset.filter === filter) {
-                    btn.className = "filter-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors bg-navy-900 text-white";
-                } else {
-                    btn.className = "filter-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200";
-                }
-            });
-            renderTasks();
+            document.getElementById("stat-total").textContent = total;
+            document.getElementById("stat-needed").textContent = needed;
+            document.getElementById("stat-covered").textContent = covered;
+            document.getElementById("stat-mine").textContent = mine;
         }
 
         function renderTasks() {
             const container = document.getElementById("tasks-container");
-            const emptyState = document.getElementById("empty-state");
-            const phaseFilter = document.getElementById("phase-filter").value;
-            const searchQuery = document.getElementById("search-input").value.toLowerCase().trim();
+            const q = state.searchQuery.trim().toLowerCase();
 
-            const filtered = tasks.filter(task => {
-                const assignees = Array.isArray(task.assignees) ? task.assignees : [];
-                if (phaseFilter !== "all" && task.phase !== phaseFilter) return false;
-                if (currentFilter === "open" && assignees.length > 0) return false;
-                if (currentFilter === "mine" && !assignees.includes(activeProfile)) return false;
-                if (searchQuery) {
-                    const hay = `${task.title} ${task.desc || ''} ${task.location || ''} ${task.date || ''} ${task.notes || ''} ${assignees.join(' ')}`.toLowerCase();
-                    if (!hay.includes(searchQuery)) return false;
+            const filtered = state.tasks.filter(t => {
+                const isMine = t.assignees.includes(state.currentUserId);
+                const isNeeded = t.assignees.length < (t.needed || 1);
+                if (state.currentFilter === "mine" && !isMine) return false;
+                if (state.currentFilter === "needed" && !isNeeded) return false;
+                if (q) {
+                    const hay = `${t.title} ${t.date} ${t.location} ${t.description} ${t.phase}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
                 }
                 return true;
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = "";
-                emptyState.classList.remove("hidden");
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+                        <i data-lucide="calendar-x" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
+                        <p class="text-sm font-semibold text-slate-700">Aucune tâche ne correspond à vos filtres.</p>
+                        <p class="text-xs text-slate-500 mt-1">Essayez de modifier votre recherche ou de cliquer sur « Toutes ».</p>
+                    </div>`;
                 return;
             }
-            emptyState.classList.add("hidden");
 
-            const phases = ["Communication", "Semaine de mission", "Temps forts", "Relecture"];
-            let html = "";
-
-            phases.forEach(phase => {
-                const phaseTasks = filtered.filter(t => t.phase === phase);
-                if (phaseTasks.length === 0) return;
-
-                html += `
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                            <h3 class="font-serif text-lg sm:text-xl font-bold text-navy-900 flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                                ${escapeHtml(phase)}
-                            </h3>
-                            <span class="text-xs font-semibold text-slate-500 bg-slate-200/70 px-2.5 py-0.5 rounded-full">
-                                ${phaseTasks.length} module${phaseTasks.length > 1 ? 's' : ''}
-                            </span>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            ${phaseTasks.map(task => renderTaskCard(task)).join("")}
-                        </div>
-                    </div>
-                `;
+            // Grouper par phase
+            const phases = {};
+            filtered.forEach(t => {
+                if (!phases[t.phase]) phases[t.phase] = [];
+                phases[t.phase].push(t);
             });
 
-            container.innerHTML = html;
-            lucide.createIcons();
-            if (currentTab === "calendar") renderCalendar();
+            container.innerHTML = Object.keys(phases).map(phase => `
+                <section class="space-y-3 fade-in">
+                    <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
+                        <span class="w-2 h-6 bg-amber-500 rounded-full"></span>
+                        <h2 class="font-serif text-lg sm:text-xl font-bold text-navy-900">${escapeHtml(phase)}</h2>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full ml-1">${phases[phase].length}</span>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        ${phases[phase].map(t => renderTaskCard(t)).join("")}
+                    </div>
+                </section>
+            `).join("");
         }
 
-        function renderTaskCard(task) {
-            const assignees = Array.isArray(task.assignees) ? task.assignees : [];
-            const isSignedUp = assignees.includes(activeProfile);
-            const needed = Number(task.needed) || 0;
-            const isOpen = assignees.length === 0;
-            const badgeClass = isOpen
-                ? "bg-amber-100 text-amber-800 border-amber-200"
-                : "bg-emerald-100 text-emerald-800 border-emerald-200";
-            const badgeText = needed > 0
-                ? `${assignees.length} / ${needed} inscrit${assignees.length > 1 ? 's' : ''}`
-                : `${assignees.length} inscrit${assignees.length > 1 ? 's' : ''}`;
+        function renderTaskCard(t) {
+            const isAssigned = t.assignees.includes(state.currentUserId);
+            const needed = t.needed || 1;
+            const count = t.assignees.length;
+            const isFull = count >= needed;
+            const pct = Math.min(100, Math.round((count / needed) * 100));
 
-            return `
-                <article class="task-card bg-white rounded-2xl p-5 border ${isSignedUp ? 'border-amber-400 ring-1 ring-amber-400/30' : 'border-slate-200/80'} shadow-sm flex flex-col justify-between gap-4">
-                    <div class="space-y-3">
-                        <div class="flex items-start justify-between gap-2">
-                            <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full border ${badgeClass}">
-                                ${badgeText}
-                            </span>
-                            ${(isAdminMode && isCurrentUserAdmin()) ? `
-                                <div class="flex items-center gap-1">
-                                    <button onclick="editTask('${escapeJs(task.id)}')" class="p-1.5 text-slate-400 hover:text-navy-900 hover:bg-slate-100 rounded-lg transition-colors" title="Modifier">
-                                        <i data-lucide="pencil" class="w-4 h-4"></i>
-                                    </button>
-                                    <button onclick="deleteTask('${escapeJs(task.id)}', '${escapeJs(task.title)}')" class="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Supprimer">
-                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                    </button>
-                                </div>
-                            ` : ''}
-                        </div>
+            const chips = t.assignees.length
+                ? t.assignees.map(id => {
+                    const isMe = id === state.currentUserId;
+                    return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full ${isMe ? "bg-amber-100 text-amber-900 border border-amber-300" : "bg-slate-100 text-slate-700 border border-slate-200"}">
+                        <i data-lucide="user" class="w-3 h-3 opacity-60"></i>${escapeHtml(getMemberName(id))}
+                    </span>`;
+                }).join("")
+                : `<span class="text-xs italic text-slate-400">Aucun inscrit pour le moment</span>`;
 
-                        <div>
-                            <h4 class="font-serif text-base font-bold text-navy-900 leading-snug">${escapeHtml(task.title)}</h4>
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1.5">
-                                ${task.date ? `<span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-500"></i>${escapeHtml(task.date)}</span>` : ''}
-                                ${task.location ? `<span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i>${escapeHtml(task.location)}</span>` : ''}
-                            </div>
-                        </div>
-
-                        ${task.desc ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(task.desc)}</p>` : ''}
-                        ${task.notes ? `<div class="bg-amber-50/70 border border-amber-200/80 rounded-xl px-3 py-2 text-[11px] text-amber-900 flex items-start gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5"></i><span>${escapeHtml(task.notes)}</span></div>` : ''}
-
-                        <div class="pt-2 border-t border-slate-100">
-                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Inscrits</div>
-                            <div class="flex flex-wrap gap-1.5">
-                                ${assignees.length > 0
-                                    ? assignees.map(name => `
-                                        <span class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full ${name === activeProfile ? 'bg-navy-900 text-amber-300' : 'bg-slate-100 text-slate-700'}">
-                                            ${escapeHtml(name)}
-                                        </span>
-                                    `).join("")
-                                    : `<span class="text-xs italic text-slate-400">Personne d'inscrit pour l'instant</span>`
-                                }
-                            </div>
-                        </div>
-                    </div>
-
-                    <button onclick="toggleSignup('${escapeJs(task.id)}')" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                        isSignedUp
-                        ? 'bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-200 hover:border-red-200'
-                        : 'bg-navy-900 hover:bg-navy-800 text-white shadow-sm'
-                    }">
-                        <i data-lucide="${isSignedUp ? 'user-minus' : 'user-plus'}" class="w-4 h-4"></i>
-                        <span>${isSignedUp ? 'Se désinscrire' : "M'inscrire"}</span>
+            const adminActions = state.isAdminMode ? `
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="openEditTaskModal('${t.id}')" title="Modifier" class="p-1.5 rounded-lg text-slate-500 hover:text-navy-900 hover:bg-slate-100 transition-colors">
+                        <i data-lucide="pencil" class="w-4 h-4"></i>
                     </button>
-                </article>
-            `;
-        }
-
-        // --- CALENDRIER DE LA SEMAINE ---
-        function renderCalendar() {
-            const container = document.getElementById("calendar-grid-container");
-            if (!container) return;
-
-            const calendarGroups = [
-                {
-                    title: "Préparation & Communication (dès le 19 fév.)",
-                    subtitle: "Avant le début de la mission",
-                    days: [
-                        { label: "Vendredi 19 fév.", match: ["19 fév"] },
-                        { label: "Dernière semaine fév.", match: ["Dernière semaine"] }
-                    ]
-                },
-                {
-                    title: "Semaine au cœur du village (27 fév. – 7 mars 2027)",
-                    subtitle: "Programme complet jour par jour",
-                    days: [
-                        { label: "Sam. 27 fév.", match: ["27 fév"] },
-                        { label: "Dim. 28 fév.", match: ["28 fév"] },
-                        { label: "Lun. 1er mars", match: ["Lun. 1er", "1er au ven"] },
-                        { label: "Mar. 2 mars", match: ["2 mars", "1er au ven"] },
-                        { label: "Mer. 3 mars", match: ["3 mars", "1er au ven"] },
-                        { label: "Jeu. 4 mars", match: ["4 mars", "1er au ven"] },
-                        { label: "Ven. 5 mars", match: ["5 mars", "1er au ven"] },
-                        { label: "Sam. 6 mars", match: ["6 mars"] },
-                        { label: "Dim. 7 mars", match: ["7 mars"] }
-                    ]
-                },
-                {
-                    title: "Relecture de la mission",
-                    subtitle: "Bilan & action de grâce",
-                    days: [
-                        { label: "Mardi 9 mars", match: ["9 mars"] }
-                    ]
-                }
-            ];
-
-            let html = "";
-
-            calendarGroups.forEach(group => {
-                html += `
-                    <div class="space-y-3">
-                        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-2">
-                            <h3 class="font-serif text-lg font-bold text-navy-900">${escapeHtml(group.title)}</h3>
-                            <span class="text-xs text-slate-500">${escapeHtml(group.subtitle)}</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            ${group.days.map(day => {
-                                const dayTasks = tasks.filter(t => {
-                                    const d = (t.date || "").toLowerCase();
-                                    return day.match.some(m => d.includes(m.toLowerCase()));
-                                });
-                                return `
-                                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm flex flex-col">
-                                        <div class="bg-navy-900 text-white px-4 py-2.5 rounded-t-2xl flex items-center justify-between">
-                                            <span class="text-sm font-semibold">${escapeHtml(day.label)}</span>
-                                            <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full">${dayTasks.length}</span>
-                                        </div>
-                                        <div class="p-3 space-y-2.5 flex-1">
-                                            ${dayTasks.length === 0
-                                                ? `<p class="text-xs italic text-slate-400 py-2 text-center">Aucune activité prévue</p>`
-                                                : dayTasks.map(task => renderCalendarItem(task)).join("")
-                                            }
-                                        </div>
-                                    </div>
-                                `;
-                            }).join("")}
-                        </div>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = html;
-            lucide.createIcons();
-        }
-
-        function renderCalendarItem(task) {
-            const assignees = Array.isArray(task.assignees) ? task.assignees : [];
-            const isOpen = assignees.length === 0;
-            const needed = Number(task.needed) || 0;
-            const countLabel = needed > 0 ? `${assignees.length}/${needed}` : `${assignees.length} inscrit${assignees.length > 1 ? 's' : ''}`;
-            const assigneesListHTML = assignees.length > 0
-                ? assignees.map(n => `<li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span><span>${escapeHtml(n)}</span></li>`).join("")
-                : `<li class="italic text-slate-400">Aucun participant inscrit</li>`;
+                    <button onclick="deleteTask('${t.id}')" title="Supprimer" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>` : "";
 
             return `
-                <div class="relative group" tabindex="0">
-                    <div class="p-2.5 rounded-xl border cursor-pointer transition-all ${
-                        isOpen
-                        ? 'bg-amber-50/70 border-amber-200 hover:border-amber-400'
-                        : 'bg-emerald-50/50 border-emerald-200 hover:border-emerald-400'
-                    }">
-                        <div class="flex items-start justify-between gap-2">
-                            <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(task.date || '')}</span>
-                            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                isOpen ? 'bg-amber-200 text-amber-900' : 'bg-emerald-200 text-emerald-900'
-                            }">${countLabel}</span>
+            <article class="bg-white rounded-2xl border ${isAssigned ? "border-amber-400 ring-1 ring-amber-400/30" : "border-slate-200/90"} shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between gap-4">
+                <div class="space-y-2.5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                            <span class="bg-navy-900/5 text-navy-900 px-2.5 py-1 rounded-lg">${escapeHtml(t.date)}</span>
+                            ${t.time ? `<span class="bg-amber-50 text-amber-800 px-2.5 py-1 rounded-lg">${escapeHtml(t.time)}</span>` : ""}
                         </div>
-                        <div class="text-xs font-semibold text-navy-900 mt-1 leading-snug">${escapeHtml(task.title)}</div>
+                        ${adminActions}
                     </div>
+                    <h3 class="text-base font-bold text-navy-900 leading-snug">${escapeHtml(t.title)}</h3>
+                    ${t.location ? `<p class="text-xs font-medium text-slate-500 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>${escapeHtml(t.location)}</p>` : ""}
+                    ${t.description ? `<p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(t.description)}</p>` : ""}
+                </div>
 
-                    <!-- Popover / Déroulant au survol ou focus (mobile) -->
-                    <div class="hidden group-hover:block group-focus-within:block absolute z-40 left-0 right-0 sm:left-auto sm:right-0 sm:w-72 mt-1.5 bg-navy-900 text-white rounded-xl shadow-2xl border border-slate-700 p-3.5 text-xs fade-in pointer-events-auto">
-                        <div class="font-semibold text-amber-300 text-sm mb-1">${escapeHtml(task.title)}</div>
-                        <div class="text-slate-300 flex items-center gap-1.5 mb-1">
-                            <i data-lucide="clock" class="w-3 h-3 shrink-0"></i>
-                            <span>${escapeHtml(task.date || 'Horaire à préciser')}</span>
-                        </div>
-                        ${task.location ? `
-                        <div class="text-slate-300 flex items-center gap-1.5 mb-2.5">
-                            <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i>
-                            <span>${escapeHtml(task.location)}</span>
-                        </div>` : ''}
-                        <div class="border-t border-slate-700/80 pt-2">
-                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">Participants inscrits :</div>
-                            <ul class="space-y-1 text-slate-100">
-                                ${assigneesListHTML}
-                            </ul>
-                        </div>
+                <div class="space-y-3 pt-3 border-t border-slate-100">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold ${isFull ? "text-emerald-700" : "text-amber-700"}">${count} / ${needed} inscrit${count > 1 ? "s" : ""}</span>
+                        <span class="text-[11px] font-medium ${isFull ? "text-emerald-600" : "text-slate-400"}">${isFull ? "Complet" : "Volontaires recherchés"}</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-300 ${isFull ? "bg-emerald-500" : "bg-amber-400"}" style="width: ${pct}%"></div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">${chips}</div>
+                    <div class="pt-1">
+                        <button onclick="toggleSignup('${t.id}')" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+                            isAssigned
+                                ? "bg-red-50 hover:bg-red-100 text-red-700 border border-red-200"
+                                : "bg-navy-900 hover:bg-navy-800 text-white shadow-sm"
+                        }">
+                            <i data-lucide="${isAssigned ? "user-minus" : "user-plus"}" class="w-4 h-4"></i>
+                            <span>${isAssigned ? "Se désinscrire" : "S'inscrire"}</span>
+                        </button>
                     </div>
                 </div>
-            `;
+            </article>`;
         }
 
-        // --- STATISTIQUES ---
-        function updateStats() {
-            const total = tasks.length;
-            const covered = tasks.filter(t => Array.isArray(t.assignees) && t.assignees.length > 0).length;
-            const open = total - covered;
-            const mine = tasks.filter(t => Array.isArray(t.assignees) && t.assignees.includes(activeProfile)).length;
-            const pct = total > 0 ? Math.round((covered / total) * 100) : 0;
-
-            document.getElementById("stat-total").textContent = total;
-            document.getElementById("stat-covered").textContent = covered;
-            document.getElementById("stat-open").textContent = open;
-            document.getElementById("stat-mine").textContent = mine;
-            document.getElementById("stat-members").textContent = members.length;
-            document.getElementById("progress-bar").style.width = `${pct}%`;
-            document.getElementById("progress-percent").textContent = `${pct}% couvert`;
-        }
-
-        // --- MODALE AJOUT / ÉDITION MODULE ---
-        function openTaskModal(taskId = null) {
-            const modal = document.getElementById("task-modal");
-            document.getElementById("task-form").reset();
-
-            if (taskId) {
-                const task = tasks.find(t => t.id === taskId);
-                if (!task) return;
-                document.getElementById("modal-title").textContent = "Modifier le module";
-                document.getElementById("task-id").value = task.id;
-                document.getElementById("task-title").value = task.title || "";
-                document.getElementById("task-phase").value = task.phase || "Semaine de mission";
-                document.getElementById("task-date").value = task.date || "";
-                document.getElementById("task-location").value = task.location || "";
-                document.getElementById("task-needed").value = task.needed || 0;
-                document.getElementById("task-desc").value = task.desc || "";
-                document.getElementById("task-notes").value = task.notes || "";
-            } else {
-                document.getElementById("modal-title").textContent = "Nouveau module / tâche";
-                document.getElementById("task-id").value = "";
-                document.getElementById("task-needed").value = 0;
-            }
-
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-            lucide.createIcons();
-        }
-
-        function closeTaskModal() {
-            const modal = document.getElementById("task-modal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-        }
-
-        window.editTask = function(id) { openTaskModal(id); };
-
-        window.deleteTask = function(id, title) {
-            openConfirm("Supprimer ce module ?", `Voulez-vous supprimer définitivement « ${title} » ?`, async () => {
-                if (useFirestore) {
-                    await deleteDoc(doc(tasksCol(), id));
-                } else {
-                    tasks = tasks.filter(t => t.id !== id);
-                    renderTasks();
-                    updateStats();
-                }
-                showToast("Module supprimé");
+        function renderCalendar() {
+            const container = document.getElementById("calendar-container");
+            const groups = {};
+            state.tasks.forEach(t => {
+                if (!groups[t.date]) groups[t.date] = [];
+                groups[t.date].push(t);
             });
+
+            container.innerHTML = Object.keys(groups).map(dateLabel => `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-visible flex flex-col">
+                    <div class="bg-navy-900 text-white px-4 py-3 rounded-t-2xl flex items-center justify-between">
+                        <h3 class="font-serif font-semibold text-sm sm:text-base">${escapeHtml(dateLabel)}</h3>
+                        <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full">${groups[dateLabel].length} act.</span>
+                    </div>
+                    <div class="p-3 space-y-2.5 flex-1">
+                        ${groups[dateLabel].map(t => {
+                            const count = t.assignees.length;
+                            const needed = t.needed || 1;
+                            const isFull = count >= needed;
+                            const namesList = count > 0
+                                ? t.assignees.map(id => `<li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${escapeHtml(getMemberName(id))}</li>`).join("")
+                                : `<li class="italic text-slate-400">Aucun inscrit</li>`;
+
+                            return `
+                            <div class="cal-item relative p-3 rounded-xl border ${isFull ? "bg-emerald-50/50 border-emerald-200" : "bg-slate-50 border-slate-200"} hover:border-amber-400 transition-colors cursor-pointer" tabindex="0">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <span class="text-[11px] font-bold text-amber-700">${escapeHtml(t.time || "Horaire libre")}</span>
+                                        <p class="text-xs sm:text-sm font-bold text-navy-900 leading-snug mt-0.5">${escapeHtml(t.title)}</p>
+                                    </div>
+                                    <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${isFull ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${count}/${needed}</span>
+                                </div>
+                                <!-- Infobulle au survol -->
+                                <div class="cal-tooltip absolute left-0 right-0 top-full mt-1.5 z-40 bg-navy-950 text-white rounded-xl p-3 shadow-2xl border border-slate-700 text-xs">
+                                    ${t.location ? `<p class="text-amber-300 font-medium mb-1.5 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i>${escapeHtml(t.location)}</p>` : ""}
+                                    <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Participants inscrits (${count}/${needed}) :</p>
+                                    <ul class="space-y-1 text-slate-100">${namesList}</ul>
+                                </div>
+                            </div>`;
+                        }).join("")}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function renderTeamModalList() {
+            const list = document.getElementById("team-list-display");
+            document.getElementById("modal-member-count").textContent = state.members.length;
+            list.innerHTML = state.members.map(m => {
+                const isAdmin = ADMIN_NAMES.includes(m.name.trim());
+                return `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200 hover:border-slate-300">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-navy-900/10 text-navy-900 flex items-center justify-center font-bold text-xs">${escapeHtml(m.name.charAt(0).toUpperCase())}</div>
+                        <div>
+                            <p class="text-sm font-semibold text-navy-900">${escapeHtml(m.name)}</p>
+                            ${isAdmin ? `<span class="text-[10px] font-bold uppercase text-amber-600">Administrateur</span>` : ""}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="editMember('${m.id}')" class="p-1.5 text-slate-400 hover:text-navy-900 rounded-lg hover:bg-slate-100"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        ${!isAdmin ? `<button onclick="deleteMember('${m.id}')" class="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        // ============================================================
+        // ACTIONS UTILISATEUR & ADMIN
+        // ============================================================
+        window.toggleSignup = function(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const idx = task.assignees.indexOf(state.currentUserId);
+            if (idx >= 0) {
+                task.assignees.splice(idx, 1);
+                showToast("Désinscription enregistrée.");
+            } else {
+                task.assignees.push(state.currentUserId);
+                showToast("Inscription confirmée ! Merci.");
+            }
+            saveState();
+            renderAll();
         };
 
-        async function handleSaveTask(e) {
-            e.preventDefault();
-            const id = document.getElementById("task-id").value;
-            const payload = {
-                title: document.getElementById("task-title").value.trim(),
-                phase: document.getElementById("task-phase").value,
-                date: document.getElementById("task-date").value.trim(),
-                location: document.getElementById("task-location").value.trim(),
-                needed: Number(document.getElementById("task-needed").value) || 0,
-                desc: document.getElementById("task-desc").value.trim(),
-                notes: document.getElementById("task-notes").value.trim()
-            };
+        window.openEditTaskModal = function(taskId) {
+            if (!isCurrentUserAdmin()) return;
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            document.getElementById("task-modal-title").textContent = "Modifier la tâche";
+            document.getElementById("task-id").value = task.id;
+            document.getElementById("task-title").value = task.title;
+            document.getElementById("task-phase").value = task.phase;
+            document.getElementById("task-date").value = task.date;
+            document.getElementById("task-time").value = task.time || "";
+            document.getElementById("task-location").value = task.location || "";
+            document.getElementById("task-needed").value = task.needed || 1;
+            document.getElementById("task-description").value = task.description || "";
+            openModal("task-modal");
+        };
 
-            if (useFirestore) {
-                if (id) {
-                    await updateDoc(doc(tasksCol(), id), payload);
-                    showToast("Module mis à jour");
-                } else {
-                    payload.assignees = [];
-                    payload.order = tasks.length + 1;
-                    await addDoc(tasksCol(), payload);
-                    showToast("Nouveau module ajouté");
-                }
-            } else {
-                if (id) {
-                    const t = tasks.find(x => x.id === id);
-                    if (t) Object.assign(t, payload);
-                    showToast("Module mis à jour");
-                } else {
-                    tasks.push({ id: "t_" + Date.now(), ...payload, assignees: [], order: tasks.length + 1 });
-                    showToast("Nouveau module ajouté");
-                }
-                renderTasks();
-                updateStats();
+        window.deleteTask = function(taskId) {
+            if (!isCurrentUserAdmin()) return;
+            state.tasks = state.tasks.filter(t => t.id !== taskId);
+            saveState();
+            renderAll();
+            showToast("Tâche supprimée.");
+        };
+
+        window.editMember = function(memberId) {
+            const m = state.members.find(x => x.id === memberId);
+            if (!m) return;
+            document.getElementById("member-form-title").textContent = "Modifier un participant";
+            document.getElementById("member-id").value = m.id;
+            document.getElementById("member-name").value = m.name;
+            document.getElementById("cancel-member-edit").classList.remove("hidden");
+        };
+
+        window.deleteMember = function(memberId) {
+            if (!isCurrentUserAdmin()) return;
+            state.members = state.members.filter(m => m.id !== memberId);
+            state.tasks.forEach(t => {
+                t.assignees = t.assignees.filter(id => id !== memberId);
+            });
+            if (state.currentUserId === memberId) {
+                state.currentUserId = state.members[0]?.id || "";
             }
-            closeTaskModal();
+            saveState();
+            renderAll();
+            showToast("Participant retiré.");
+        };
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove("hidden");
+            el.classList.add("flex");
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add("hidden");
+            el.classList.remove("flex");
         }
 
-        // --- EXPORT JSON ---
-        function exportDataJSON() {
-            const dataStr = JSON.stringify({ members, tasks }, null, 2);
-            const blob = new Blob([dataStr], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "mission-visitation-laurens-2027.json";
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast("Export JSON téléchargé");
-        }
+        // ============================================================
+        // ÉCOUTEURS D'ÉVÉNEMENTS
+        // ============================================================
+        function setupEvents() {
+            // Sélecteur de profil
+            document.getElementById("current-user-select").addEventListener("change", (e) => {
+                state.currentUserId = e.target.value;
+                saveState();
+                renderAll();
+            });
 
-        // --- CONFIRM MODAL & TOAST ---
-        function openConfirm(title, text, onOk) {
-            document.getElementById("confirm-title").textContent = title;
-            document.getElementById("confirm-text").textContent = text;
-            confirmCallback = onOk;
-            const m = document.getElementById("confirm-modal");
-            m.classList.remove("hidden");
-            m.classList.add("flex");
-        }
-        function closeConfirm() {
-            const m = document.getElementById("confirm-modal");
-            m.classList.add("hidden");
-            m.classList.remove("flex");
-            confirmCallback = null;
-        }
+            // Mode Admin toggle
+            document.getElementById("admin-toggle-btn").addEventListener("click", () => {
+                if (!isCurrentUserAdmin()) return;
+                state.isAdminMode = !state.isAdminMode;
+                renderAll();
+                showToast(state.isAdminMode ? "Mode Admin activé." : "Mode Admin désactivé.");
+            });
 
-        let toastTimeout;
-        function showToast(msg) {
-            const toast = document.getElementById("toast");
-            document.getElementById("toast-message").textContent = msg;
-            toast.classList.remove("translate-y-20", "opacity-0");
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add("translate-y-20", "opacity-0");
-            }, 2600);
-        }
+            // Onglets
+            document.getElementById("tab-list-btn").addEventListener("click", () => {
+                state.activeTab = "list";
+                document.getElementById("view-list").classList.remove("hidden");
+                document.getElementById("view-calendar").classList.add("hidden");
+                document.getElementById("tab-list-btn").className = "tab-btn flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-500 text-navy-950 shadow-sm";
+                document.getElementById("tab-calendar-btn").className = "tab-btn flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-navy-800";
+                renderAll();
+            });
+            document.getElementById("tab-calendar-btn").addEventListener("click", () => {
+                state.activeTab = "calendar";
+                document.getElementById("view-list").classList.add("hidden");
+                document.getElementById("view-calendar").classList.remove("hidden");
+                document.getElementById("tab-calendar-btn").className = "tab-btn flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-500 text-navy-950 shadow-sm";
+                document.getElementById("tab-list-btn").className = "tab-btn flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-navy-800";
+                renderAll();
+            });
 
-        function escapeHtml(str) {
-            if (!str) return "";
-            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-        }
-        function escapeJs(str) {
-            if (!str) return "";
-            return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+            // Filtres
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    state.currentFilter = btn.dataset.filter;
+                    document.querySelectorAll(".filter-btn").forEach(b => {
+                        b.className = "filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors";
+                    });
+                    btn.className = "filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-navy-900 text-white transition-colors";
+                    renderTasks();
+                    lucide.createIcons();
+                });
+            });
+
+            // Recherche
+            document.getElementById("search-input").addEventListener("input", (e) => {
+                state.searchQuery = e.target.value;
+                renderTasks();
+                lucide.createIcons();
+            });
+
+            // Modale Tâche
+            document.getElementById("open-add-task-btn").addEventListener("click", () => {
+                document.getElementById("task-modal-title").textContent = "Nouvelle tâche";
+                document.getElementById("task-form").reset();
+                document.getElementById("task-id").value = "";
+                document.getElementById("task-needed").value = "1";
+                openModal("task-modal");
+            });
+            document.getElementById("close-task-modal").addEventListener("click", () => closeModal("task-modal"));
+            document.getElementById("cancel-task-modal").addEventListener("click", () => closeModal("task-modal"));
+            document.getElementById("task-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const id = document.getElementById("task-id").value;
+                const payload = {
+                    title: document.getElementById("task-title").value.trim(),
+                    phase: document.getElementById("task-phase").value,
+                    date: document.getElementById("task-date").value.trim(),
+                    time: document.getElementById("task-time").value.trim(),
+                    location: document.getElementById("task-location").value.trim(),
+                    needed: Math.max(1, parseInt(document.getElementById("task-needed").value, 10) || 1),
+                    description: document.getElementById("task-description").value.trim()
+                };
+                if (id) {
+                    const existing = state.tasks.find(t => t.id === id);
+                    if (existing) Object.assign(existing, payload);
+                    showToast("Tâche mise à jour.");
+                } else {
+                    state.tasks.push({ id: "t" + Date.now(), ...payload, assignees: [] });
+                    showToast("Nouvelle tâche ajoutée.");
+                }
+                closeModal("task-modal");
+                saveState();
+                renderAll();
+            });
+
+            // Modale Équipe (Admin)
+            document.getElementById("open-team-modal-btn").addEventListener("click", () => openModal("team-modal"));
+            document.getElementById("close-team-modal").addEventListener("click", () => closeModal("team-modal"));
+            document.getElementById("cancel-member-edit").addEventListener("click", () => {
+                document.getElementById("member-form").reset();
+                document.getElementById("member-id").value = "";
+                document.getElementById("member-form-title").textContent = "Ajouter un participant";
+                document.getElementById("cancel-member-edit").classList.add("hidden");
+            });
+            document.getElementById("member-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const id = document.getElementById("member-id").value;
+                const name = document.getElementById("member-name").value.trim();
+                if (!name) return;
+                if (id) {
+                    const existing = state.members.find(m => m.id === id);
+                    if (existing) existing.name = name;
+                    showToast("Participant modifié.");
+                } else {
+                    state.members.push({ id: "m" + Date.now(), name });
+                    showToast("Participant ajouté.");
+                }
+                document.getElementById("member-form").reset();
+                document.getElementById("member-id").value = "";
+                document.getElementById("member-form-title").textContent = "Ajouter un participant";
+                document.getElementById("cancel-member-edit").classList.add("hidden");
+                saveState();
+                renderAll();
+            });
+
+            // Modale Auto-ajout (pour tout le monde)
+            document.getElementById("open-self-register-btn").addEventListener("click", () => {
+                document.getElementById("self-register-form").reset();
+                openModal("self-register-modal");
+                setTimeout(() => document.getElementById("self-register-name").focus(), 50);
+            });
+            document.getElementById("close-self-register-modal").addEventListener("click", () => closeModal("self-register-modal"));
+            document.getElementById("cancel-self-register").addEventListener("click", () => closeModal("self-register-modal"));
+            document.getElementById("self-register-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const name = document.getElementById("self-register-name").value.trim();
+                if (!name) return;
+                const newId = "m" + Date.now();
+                state.members.push({ id: newId, name });
+                state.currentUserId = newId;
+                closeModal("self-register-modal");
+                saveState();
+                renderAll();
+                showToast(`Bienvenue ${name} ! Vous pouvez maintenant vous inscrire aux tâches.`);
+            });
+
+            // Export / Import JSON
+            document.getElementById("export-json-btn").addEventListener("click", () => {
+                const blob = new Blob([JSON.stringify({ members: state.members, tasks: state.tasks }, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "mission-laurens-2027-sauvegarde.json";
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast("Sauvegarde JSON exportée.");
+            });
+
+            document.getElementById("import-json-input").addEventListener("change", (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const data = JSON.parse(reader.result);
+                        if (Array.isArray(data.members) && Array.isArray(data.tasks)) {
+                            state.members = data.members;
+                            state.tasks = data.tasks;
+                            saveState();
+                            renderAll();
+                            showToast("Données importées avec succès !");
+                        }
+                    } catch (err) {
+                        showToast("Erreur : fichier JSON invalide.");
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = "";
+            });
         }
 
         // Lancement
-        initApp();
+        document.addEventListener("DOMContentLoaded", () => {
+            loadState();
+            setupEvents();
+            renderAll();
+        });
     </script>
 </body>
 </html>
